@@ -1,10 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { TodosService } from '../../services/todos';
 import { Todo } from '../../models/todo';
+import { catchError } from 'rxjs';
+import { TodoItem } from './todo-item/todo-item';
 
 @Component({
   selector: 'app-todos',
-  imports: [],
+  imports: [TodoItem],
   templateUrl: './todos.html',
   styleUrl: './todos.css'
 })
@@ -13,7 +15,14 @@ export class Todos implements OnInit {
   todoItems = signal<Array<Todo>>([]);
 
   ngOnInit(): void {
-      console.log(this.todoService.todoItems);
+      this.todoService.getTodos()
+      .pipe(
+        catchError((err) => {
+          console.log(err);
+          throw err;}
+        )
+      )
+      .subscribe((todo) => this.todoItems.set(todo));
       this.todoItems.set(this.todoService.todoItems);
   }
 }
